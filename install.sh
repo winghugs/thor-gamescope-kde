@@ -24,52 +24,6 @@ else
 	LOCAL_INSTALL=false
 fi
 		
-
-CURRENT_DIR=$(pwd)
-CONFIG_DIR="$HOME/.config/gamescope-plasma-thor/"
-INPL_DIR="$HOME/inputplumber/"
-INSTALL_DIR="$CONFIG_DIR/tmp/install/thor-gamescope-kde-main"
-SUDOERS_DIR="$INSTALL_DIR/etc/sudoers.d"
-SUDOERS_SYSTEM="/etc/sudoers.d/"
-
-# folder init
-if [ ! -d "$CONFIG_DIR" ] || [ ! -d "$CONFIG_DIR/tmp/install/" ]; then
-		mkdir -p "$CONFIG_DIR/tmp/install"
-fi
-
-if [ ! -d "$INPL_DIR/profiles/" ]; then
-		mkdir -p "$INPL_DIR/profiles/"
-fi
-
-if [ ! -d "$HOME/.local/bin/" ]; then
-		mkdir -p "$HOME/.local/bin/"
-fi
-
-if [ ! -d "$HOME/.local/share/applications" ]; then
-		mkdir -p "$HOME/.local/share/applications/"
-fi
-
-if [ ! -d "$HOME/.config/systemd/" ] || [ ! -d "$HOME/.config/systemd/user/" ]; then
-		mkdir -p "$HOME/.config/systemd/user"
-fi
-
-if [ ! -d "$HOME/.config/inputplumber/" ] || [ ! -d "$HOME/.config/inputplumber/profiles/" ]; then
-		mkdir -p "$HOME/.config/inputplumber/profiles/"
-fi
-
-copy_loop () {
-	DIR=$1
-	DEST=$2
-	LIST=$(ls $DIR)
-	for file in $LIST; do {
-		if [ -f "$DEST/$file" ]; then
-				rm "$DEST/$file"
-		fi
-		cp "$DIR/$file" "$DEST/$file" -r
-	}
-	done
-}
-
 plusx_loop () {
 	DIR=$1
 	LIST=$(ls $DIR)
@@ -79,45 +33,56 @@ plusx_loop () {
 	done
 }
 
-# download source if local
-if [ $LOCAL_INSTALL ]; then {
-	if [ ! -d "$INSTALL_DIR" ]; then
-			mkdir $INSTALL_DIR
-	fi
-	copy_loop "$CURRENT_DIR" "$INSTALL_DIR"
-}
-else {
-	cd "$CONFIG_DIR/tmp/install/"
-	curl -L "https://github.com/winghugs/thor-gamescope-kde/archive/refs/heads/master.zip" -o "./install.zip"
-	unzip "install.zip" -d .
-	rm "$CONFIG_DIR/tmp/install/install.zip"
-}
-fi
-
-
-# everything that needs root
-SUDOERS_FILES=$(ls $SUDOERS_DIR)
-
-for file in $SUDOERS_FILES; do {
-		sudo cp "$SUDOERS_DIR/$file" "$SUDOERS_SYSTEM/$file"
-		sudo chmod 0440 "$SUDOERS_SYSTEM/$file"
-}
-done
-
 # the default capability map for the AYN Button has it set to quickaccess instead of quickaccess2.
 # this change is permanant, but shouldn't effect base user experience.
-sudo mkdir -p "/etc/inputplumber/capability_maps.d/"
-sudo cp "$INSTALL_DIR/etc/inputplumber/capability_maps.d/"* "/etc/inputplumber/capability_maps.d/"
 
+SUDOERS_FILES=$(ls $SUDOERS_DIR)
 
+BASE_URL="https://raw.githubusercontent.com/winghugs/thor-gamescope-kde/refs/heads/main"
+
+FILE_MAPPINGS=(
+  "config/inputplumber/profiles/default.yaml|$HOME/.config/inputplumber/profiles/default.yaml"
+  "config/plasma-gamescope-thor/blackout.qml|$HOME/.config/plasma-gamescope-thor/blackout.qml"
+  "config/systemd/user/steam-gamescope-plasma.service|$HOME/.config/systemd/user/steam-gamescope-plasma.service"
+  "etc/inputplumber/capability_maps.d/thor-gamepad.yaml|/etc/inputplumber/capability_maps.d/thor-gamepad.yaml"
+  "etc/sudoers.d/11-ds-backlight|/etc/sudoers.d/11-ds-backlight"
+  "etc/sudoers.d/12-steam-shutdown-replacement|/etc/sudoers.d/12-steam-shutdown-replacement"
+  "etc/sudoers.d/13-inputplumber-restart|/etc/sudoers.d/13-inputplumber-restart"
+  "local/bin/azahar_ds|$HOME/.local/bin/azahar_ds"
+  "local/bin/cemu_ds|$HOME/.local/bin/cemu_ds"
+  "local/bin/melonds_ds|$HOME/.local/bin/melonds_ds"
+  "local/bin/start-gamescope-plasma|$HOME/.local/bin/start-gamescope-plasma"
+  "local/bin/steam-shutdown|$HOME/.local/bin/steam-shutdown"
+  "local/bin/thor-blackout-bottom|$HOME/.local/bin/thor-blackout-bottom"
+  "local/bin/thor-brightness-adjust|$HOME/.local/bin/thor-brightness-adjust"
+  "local/share/applications/steam-gamescope-plasma.desktop|$HOME/.local/share/applications/steam-gamescope-plasma.desktop"
+  "local/share/applications/thor-blackout-bot.desktop|$HOME/.local/share/applications/thor-blackout-bot.desktop"
+  "local/share/applications/thor-bot-brightness.desktop|$HOME/.local/share/applications/thor-bot-brightness.desktop"
+)
+
+for file in "${FILE_MAPPINGS[@]}"; do
+	src="${file%%|*}"
+	dst="${file##*|}"
+	url="$BASE_URL/$src"
+	dir="$(dirname "${dst}")"
+
+# etc stuff needs root
+	if [[ "$dst" == *etc* ]]; then {
+		if [ ! -d "$dir" ]; then
+			sudo mkdir -p "$dir"
+		fi
+		sudo curl -fsSL "$url" > "$dst"
+	}
+	else
+		if [ ! -d "$dir" ]; then
+			mkdir -p "$dir"
+		fi
+    	curl -fsSL "$url" > "$dst"
+	fi
+done
 
 # no more root needed
-plusx_loop "$INSTALL_DIR/local/bin/"
-copy_loop "$INSTALL_DIR/local/bin" "$HOME/.local/bin"
-copy_loop "$INSTALL_DIR/local/share/applications" "$HOME/.local/share/applications"
-copy_loop "$INSTALL_DIR/config/inputplumber/profiles/" "$HOME/.config/inputplumber/profiles/"
-copy_loop "$INSTALL_DIR/config/gamescope-plasma-thor/" "$HOME/.config/gamescope-plasma-thor/"
-copy_loop "$INSTALL_DIR/config/systemd/user/" "$HOME/.config/systemd/user/"
+plusx_loop "$HOME/.local/bin/"
 
 # rule creation
 ORDER=""
@@ -271,11 +236,8 @@ kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "gamescope"
 kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
 newrule_end
 
-
 qdbus6 org.kde.KWin /KWin reconfigure
 
-cd "$CURRENT_DIR"
-rm -r "$CONFIG_DIR/tmp/install"
 echo
 echo
 echo
