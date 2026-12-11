@@ -71,7 +71,7 @@ for file in "${FILE_MAPPINGS[@]}"; do
 		if [ ! -d "$dir" ]; then
 			sudo mkdir -p "$dir"
 		fi
-		sudo curl -fsSL "$url" > "$dst"
+		curl -fsSL "$url" | sudo tee "$dst"
 	}
 	else
 		if [ ! -d "$dir" ]; then
