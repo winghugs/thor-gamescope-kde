@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=blackout-bottom
+Name=Blackout Bottom Screen
 GenericName=Blackout Bottom
 Icon=dialog-information
 Exec=$HOME/.local/bin/thor-blackout-bottom

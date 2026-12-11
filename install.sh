@@ -116,8 +116,169 @@ plusx_loop "$INSTALL_DIR/local/bin/"
 copy_loop "$INSTALL_DIR/local/bin" "$HOME/.local/bin"
 copy_loop "$INSTALL_DIR/local/share/applications" "$HOME/.local/share/applications"
 copy_loop "$INSTALL_DIR/config/inputplumber/profiles/" "$HOME/.config/inputplumber/profiles/"
-copy_loop "$INSTALL_DIR/config/plasma-gamescope-thor/" "$HOME/.config/plasma-gamescope-thor/"
+copy_loop "$INSTALL_DIR/config/gamescope-plasma-thor/" "$HOME/.config/gamescope-plasma-thor/"
 copy_loop "$INSTALL_DIR/config/systemd/user/" "$HOME/.config/systemd/user/"
+
+# rule creation
+ORDER=""
+newrule_start () {
+    RULE_ID=$(uuidgen)
+    count=$(kreadconfig6 --file kwinrulesrc --group General --key count --default 0 | sed 's/\“//' | sed 's/\”//')
+    if [[ -z "$count" ]]; then
+        count="0"
+    fi
+    new_count=$((count + 1))
+    kwriteconfig6 --file kwinrulesrc --group General --key count "$new_count"
+}
+
+newrule_end () {
+    if [[ $new_count -ne 1 ]]; then {
+        ORDER+=","
+        ORDER+="$RULE_ID"
+    }
+    else {
+        ORDER="$RULE_ID"
+    }
+    fi
+    kwriteconfig6 --file kwinrulesrc --group General --key rules "$ORDER"
+}
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "Blackout Rule"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "bottom-screen-blackout-thor"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "2"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "melonDS1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key above "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizehoriz "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizehorizrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizevert "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizevertrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "0"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "\\[w1\\]"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "3"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "melonDS net.kuribo64.melonDS"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclasscomplete "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "melonDS2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizehoriz "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizehorizrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizevert "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key maximizevertrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "\\[w2\\]"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "3"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "melonDS net.kuribo64.melonDS"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "AzaharBottom"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key above "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicy "none"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicyrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "Secondary Window"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key types "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "Azahar"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "AzaharTop"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key above "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicy "none"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicyrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "0"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key types "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "Azahar"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "Cemu1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key above "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicy "server"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicyrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "0"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "Cemu"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "3"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "info.cemu.Cemu"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "Cemu2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key above "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key aboverule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicy "server"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key decorationpolicyrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layer "fullscreen"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key layerrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key title "GamePad View"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key titlematch "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "info.cemu.Cemu"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "GamescopeTopExplicit"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreen "true"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key fullscreenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "0"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "gamescope"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
+newrule_end
+
+newrule_start
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "BottomScreenLock"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1" 
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
+kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key types "1"
+newrule_end
+
+qdbus6 org.kde.KWin /KWin reconfigure
 
 cd "$CURRENT_DIR"
 rm -r "$CONFIG_DIR/tmp/install"

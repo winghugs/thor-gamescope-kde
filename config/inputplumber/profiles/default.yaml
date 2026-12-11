@@ -35,7 +35,7 @@ mapping:
       gamepad:
         button: RightTop
     target_events:
-      - gamepad:
+      - gamepad:  
           button: RightPaddle1
   - name: Keyboard
     source_event:
