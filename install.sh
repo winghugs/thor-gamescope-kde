@@ -271,12 +271,6 @@ kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclass "gamescope"
 kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key wmclassmatch "1"
 newrule_end
 
-newrule_start
-kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key Description "BottomScreenLock"
-kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screen "1" 
-kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key screenrule "2"
-kwriteconfig6 --file kwinrulesrc --group "$RULE_ID" --key types "1"
-newrule_end
 
 qdbus6 org.kde.KWin /KWin reconfigure
 
